@@ -7,7 +7,7 @@ statement
     ;
 
 constDecl: CONST IDENTIFIER ASSIGN value SEMICOLON;
-dict: LBRACE dictItem* RBRACE;
+dict: AT LBRACE dictItem* RBRACE;
 dictItem: IDENTIFIER ASSIGN value SEMICOLON;
 
 value
@@ -28,3 +28,5 @@ RBRACE: '}';
 
 COMMENT: 'С' ~[\r\n]* -> skip;
 WS: [ \t\r\n]+ -> skip;
+
+AT: '@';

@@ -3,8 +3,6 @@ package ru.edu.configlang.visitor;
 import ru.edu.configlang.ConfigLangBaseVisitor;
 import ru.edu.configlang.ConfigLangParser;
 import ru.edu.configlang.exception.ConfigSyntaxException;
-import ru.edu.configlang.model.ConstValue;
-import ru.edu.configlang.model.Value;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,26 +29,30 @@ public class XmlGeneratorVisitor extends ConfigLangBaseVisitor<StringBuilder> {
 
     @Override
     public StringBuilder visitDict(ConfigLangParser.DictContext ctx) {
-        xmlOutput.append("  <dict>\n");
-        ctx.dictItem().forEach(item -> visitDictItem(item, "    "));
-        xmlOutput.append("  </dict>\n");
+        return visitDict(ctx, "  ");
+    }
+
+    private StringBuilder visitDict(ConfigLangParser.DictContext ctx, String indent) {
+        xmlOutput.append(indent).append("<dict>\n");
+        for (ConfigLangParser.DictItemContext item : ctx.dictItem()) {
+            visitDictItem(item, indent + "  ");
+        }
+        xmlOutput.append(indent).append("</dict>\n");
         return xmlOutput;
     }
 
     private void visitDictItem(ConfigLangParser.DictItemContext ctx, String indent) {
         String key = ctx.IDENTIFIER().getText();
-        xmlOutput.append(indent).append("<item name=\"").append(key).append("\">");
 
         if (ctx.value().dict() != null) {
-            xmlOutput.append("\n");
-            ctx.value().dict().dictItem().forEach(sub ->
-                    visitDictItem(sub, indent + "  ")
-            );
-            xmlOutput.append(indent);
+            xmlOutput.append(indent).append("<item name=\"").append(key).append("\">\n");
+            visitDict(ctx.value().dict(), indent + "  ");
+            xmlOutput.append(indent).append("</item>\n");
         } else {
+            xmlOutput.append(indent).append("<item name=\"").append(key).append("\">");
             xmlOutput.append(resolveValue(ctx.value()));
+            xmlOutput.append("</item>\n");
         }
-        xmlOutput.append("</item>\n");
     }
 
     private String resolveValue(ConfigLangParser.ValueContext ctx) {
@@ -64,9 +66,6 @@ public class XmlGeneratorVisitor extends ConfigLangBaseVisitor<StringBuilder> {
             }
             return constants.get(constName);
         }
-        if (ctx.dict() != null) {
-            return "nested_dict";
-        }
-        throw new ConfigSyntaxException("Unknown value type");
+        return "";
     }
 }
